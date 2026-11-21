@@ -1,0 +1,11 @@
+student_id,name,email,phone,department,grade
+D001,Sample Learner A,learner.a@example.com,0000000001,Data Science,85
+D002,Sample Learner B,learner.b@example.com,0000000002,Computer Science,90
+D003,Sample Learner C,learner.c@example.com,0000000003,Data Science,78
+D004,Sample Learner D,learner.d@example.com,0000000004,Information Systems,88
+D005,Sample Learner E,learner.e@example.com,0000000005,Computer Science,72
+D006,Sample Learner F,learner.f@example.com,0000000006,Data Science,95
+D007,Sample Learner G,learner.g@example.com,0000000007,Software Engineering,81
+D008,Sample Learner H,learner.h@example.com,0000000008,Information Systems,67
+D009,Sample Learner I,learner.i@example.com,0000000009,Computer Science,93
+D010,Sample Learner J,learner.j@example.com,0000000010,Software Engineering,76
