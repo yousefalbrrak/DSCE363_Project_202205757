@@ -25,7 +25,7 @@ Protection Tools and Applications**. It supports CLO 1.3 (data protection tools)
 
 - Python 3 (tested on Windows 11 with the Anaconda Python distribution). Check with
   `python --version` or `python3 --version`.
-- Only built-in modules are used (`csv`, `os`, `sys`). No third-party packages, no installation.
+- Only built-in modules are used (`csv`, `sys`). No third-party packages, no installation.
 
 Run from inside the project folder:
 
@@ -37,8 +37,8 @@ python main.py
 be run with the Run (▶) button. If Windows says "Python was not found", Python is not on the PATH;
 use the Anaconda Prompt or the full path, e.g. `%USERPROFILE%\anaconda3\python.exe main.py`.
 
-Optional custom paths: `python main.py INPUT.csv OUTPUT.csv`. If both paths point to the same
-file, the program refuses to run so the original is never overwritten.
+The program always reads `students.csv` and writes a separate file, `students_masked.csv`, so the
+original input is never overwritten.
 
 ## 4. Files
 
@@ -55,18 +55,16 @@ file, the program refuses to run so the original is never overwritten.
 
 | Function | Role |
 |----------|------|
-| `read_students(input_path)` | Opens the CSV with `encoding="utf-8"` and `newline=""`, reads it with `csv.DictReader`, and checks that the header contains exactly the six required columns. It reports missing, unexpected (extra) or duplicate columns in a clear message, rejects rows that have more values than the header, and returns the records as a list of dictionaries. |
+| `read_students(input_path)` | Opens the CSV with `encoding="utf-8-sig"` (which also removes the hidden BOM character Excel adds) and `newline=""`, reads it with `csv.DictReader`, and checks that the header contains the six required columns. If any are missing or unexpected (extra) columns are present, it raises a `ValueError` that names them. It returns the records as a list of dictionaries. |
 | `mask_record(record, row_number)` | Builds and returns a **new** dictionary for one row: `STU` + 3-digit counter, `Student_` + 3-digit counter, `hidden@example.com`, `REDACTED`, and copies only `department` and `grade`. The original dictionary is not changed. |
 | `write_students(output_path, records)` | Writes the header and all masked records with `csv.DictWriter`, using the six fieldnames in the required order. |
-| `same_file(path_a, path_b)` | Helper that checks whether input and output point to the same file, so the original cannot be overwritten. |
-| `main()` | Coordinates everything: chooses paths, reads and validates, masks each row (counting from 1), writes the output, and prints the record count and output filename. It catches `FileNotFoundError`, validation errors, encoding errors and `PermissionError`, prints a clear message and exits **without creating an output file** when input is invalid. |
-| `InputValidationError` | Small custom exception used to signal header/structure problems. |
+| `main()` | Coordinates everything: reads and validates `students.csv`, masks each row (counting from 1), writes `students_masked.csv`, and prints the record count and output filename. It catches `FileNotFoundError`, `ValueError` (invalid headers) and `OSError` (for example a file open in Excel), prints a clear message, exits with code 1, and creates **no output file** when the input is invalid. |
 
 Standard entry point: `if __name__ == "__main__": main()`.
 
 ## 6. Input schema and masking rules
 
-Required header (exact): `student_id,name,email,phone,department,grade`
+Required columns: `student_id,name,email,phone,department,grade` (any order in the input; the output always uses this order).
 
 | Column | Rule | Example |
 |--------|------|---------|
@@ -86,8 +84,8 @@ replacement values, and empty department or grade values stay empty.
 The row labels exist only for this export — they are **not** permanent identifiers. No lookup
 file linking labels back to real IDs is created.
 
-The program never prints original personal fields; it prints only the input filename, record
-count, output filename and error messages.
+The program never prints original personal fields; it prints only the record count, the output
+filename and error messages.
 
 ## 7. Test summary
 
@@ -112,7 +110,8 @@ All six required tests were run on my own computer and passed (full details in `
 - The original `students.csv` is still sensitive if it ever contains real data — it is not
   protected or deleted by the program.
 - Running again overwrites the previous `students_masked.csv`.
-- Only the exact six-column format is accepted; extra columns are rejected rather than handled.
+- Only the six required columns are accepted; extra columns are rejected rather than handled.
+- The input and output file names are fixed (`students.csv` and `students_masked.csv`).
 - Fully blank lines are skipped by Python's `csv` module and are not counted as records.
 - Counter format is 3 digits; with 1000+ rows labels become `STU1000` (still unique, but longer).
 
